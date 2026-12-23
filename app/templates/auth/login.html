@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión | LexFlow{% endblock %}
+
+{% block content %}
+<main class="login-page">
+    <div class="login-card">
+        <header class="text-center mb-4">
+            <h1 class="login-brand">LexFlow</h1>
+            <p class="text-secondary">Gestión de despachos jurídicos</p>
+        </header>
+
+        <h2 class="h4 mb-4">Iniciar sesión</h2>
+
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(
+                    class="form-control",
+                    placeholder="nombre@despacho.es",
+                    autocomplete="username",
+                    type="email"
+                ) }}
+                {% for error in form.email.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="mb-3">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(
+                    class="form-control",
+                    placeholder="Introduce tu contraseña",
+                    autocomplete="current-password"
+                ) }}
+                {% for error in form.password.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-check mb-4">
+                {{ form.remember(class="form-check-input") }}
+                {{ form.remember.label(class="form-check-label") }}
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Iniciar sesión
+            </button>
+        </form>
+    </div>
+</main>
+{% endblock %}
