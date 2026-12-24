@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="app-layout d-md-flex min-vh-100">
+
+    <aside class="sidebar offcanvas-md offcanvas-start text-bg-dark"
+           id="sidebar" tabindex="-1" aria-label="Menú principal"
+           style="width: 250px; flex-shrink: 0;">
+
+        <div class="p-4 d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('dashboard.index') }}"
+               class="text-white text-decoration-none fs-3 fw-bold">
+                LexFlow
+            </a>
+            <button type="button" class="btn-close btn-close-white d-md-none"
+                    data-bs-dismiss="offcanvas" data-bs-target="#sidebar"
+                    aria-label="Cerrar menú"></button>
+        </div>
+
+        <nav class="nav nav-pills flex-column gap-2 px-3">
+            <a href="{{ url_for('dashboard.index') }}"
+               class="nav-link text-white
+               {{ 'active' if request.blueprint == 'dashboard' else '' }}">
+                Inicio
+            </a>
+
+            <a href="{{ url_for('clients.index') }}"
+               class="nav-link text-white
+               {{ 'active' if request.blueprint == 'clients' else '' }}">
+                Clientes
+            </a>
+        </nav>
+
+    </aside>
+
+    <div class="flex-grow-1" style="min-width: 0;">
+
+        <header class="bg-white border-bottom px-4 py-3
+                       d-flex justify-content-between align-items-center">
+
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary d-md-none"
+                        data-bs-toggle="offcanvas"
+                        data-bs-target="#sidebar"
+                        aria-controls="sidebar">
+                    Menú
+                </button>
+
+                <h1 class="h5 mb-0 fw-semibold">
+                    {% block page_title %}Inicio{% endblock %}
+                </h1>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-secondary small d-none d-sm-inline">
+                    {{ current_user.name }}
+                </span>
+
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    <button class="btn btn-outline-secondary btn-sm"
+                            type="submit">
+                        Cerrar sesión
+                    </button>
+                </form>
+            </div>
+
+        </header>
+
+        <main class="p-3 p-lg-4">
+            {% block page_content %}{% endblock %}
+        </main>
+
+    </div>
+</div>
+{% endblock %}

@@ -27,3 +27,125 @@ class User(UserMixin, db.Model):
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
+
+
+class Client(db.Model):
+    __tablename__ = "clients"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    client_type = db.Column(
+        db.String(20), nullable=False, default="individual"
+    )
+
+    name = db.Column(db.String(200), nullable=False, index=True)
+    tax_id = db.Column(db.String(20), unique=True)
+    email = db.Column(db.String(254), index=True)
+    phone = db.Column(db.String(30))
+    address = db.Column(db.String(255))
+    city = db.Column(db.String(100))
+    postal_code = db.Column(db.String(10))
+    province = db.Column(db.String(100))
+    notes = db.Column(db.Text)
+
+    is_active = db.Column(
+        db.Boolean, nullable=False, default=True
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        server_default=db.func.now(),
+        nullable=False
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        server_default=db.func.now(),
+        onupdate=db.func.now(),
+        nullable=False
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "client_type IN ('individual', 'company')",
+            name="ck_clients_client_type"
+        ),
+    )
+
+
+class Case(db.Model):
+    __tablename__ = "cases"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    client_id = db.Column(
+        db.Integer,
+        db.ForeignKey("clients.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True
+    )
+
+    title = db.Column(db.String(200), nullable=False, index=True)
+    description = db.Column(db.Text)
+
+    jurisdiction = db.Column(db.String(50), nullable=False)
+    procedure_type = db.Column(db.String(150))
+    court = db.Column(db.String(200))
+    court_reference = db.Column(db.String(100))
+    opposing_party = db.Column(db.String(200))
+
+    status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="open",
+        index=True
+    )
+
+    priority = db.Column(
+        db.String(20),
+        nullable=False,
+        default="normal"
+    )
+
+    opening_date = db.Column(db.Date, nullable=False)
+    closing_date = db.Column(db.Date)
+    next_deadline = db.Column(db.Date, index=True)
+
+    notes = db.Column(db.Text)
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        server_default=db.func.now(),
+        nullable=False
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        server_default=db.func.now(),
+        onupdate=db.func.now(),
+        nullable=False
+    )
+
+    client = db.relationship(
+        "Client",
+        backref=db.backref("cases", lazy="select", passive_deletes="all")
+    )
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "status IN ('open', 'in_progress', 'suspended', 'closed', 'archived')",
+            name="ck_cases_status"
+        ),
+        db.CheckConstraint(
+            "priority IN ('low', 'normal', 'high', 'urgent')",
+            name="ck_cases_priority"
+        ),
+        db.CheckConstraint(
+            "closing_date IS NULL OR closing_date >= opening_date",
+            name="ck_cases_dates"
+        ),
+    )
+
+    @property
+    def reference(self):
+        return f"EXP-{self.created_at.year}-{self.id:04d}"

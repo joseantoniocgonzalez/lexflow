@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ client.name }} | LexFlow{% endblock %}
+{% block page_title %}Ficha de cliente{% endblock %}
+
+{% macro field(label, value) %}
+<div class="col-md-6">
+    <div class="text-secondary small mb-1">{{ label }}</div>
+    <div class="fw-medium text-break">{{ value or '—' }}</div>
+</div>
+{% endmacro %}
+
+{% block page_content %}
+
+<div class="mb-4">
+    <a href="{{ url_for('clients.index') }}"
+       class="text-secondary text-decoration-none small">
+        ← Volver a clientes
+    </a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-2">{{ client.name }}</h2>
+
+        {% if client.is_active %}
+            <span class="badge text-bg-success">Activo</span>
+        {% else %}
+            <span class="badge text-bg-secondary">Inactivo</span>
+        {% endif %}
+
+        <span class="badge text-bg-light border ms-1">
+            {{ 'Empresa' if client.client_type == 'company' else 'Particular' }}
+        </span>
+    </div>
+
+    <a href="{{ url_for('clients.edit', client_id=client.id) }}"
+       class="btn btn-primary">
+        Editar cliente
+    </a>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-8">
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Información del cliente
+                </h3>
+
+                <div class="row g-4">
+                    {{ field('Nombre o razón social', client.name) }}
+                    {{ field('DNI / NIE / NIF', client.tax_id) }}
+                    {{ field('Correo electrónico', client.email) }}
+                    {{ field('Teléfono', client.phone) }}
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Dirección
+                </h3>
+
+                <div class="row g-4">
+                    {{ field('Dirección', client.address) }}
+                    {{ field('Código postal', client.postal_code) }}
+                    {{ field('Localidad', client.city) }}
+                    {{ field('Provincia', client.province) }}
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Observaciones
+                </h3>
+
+                <div class="text-break" style="white-space: pre-wrap;">{{ client.notes or 'Sin observaciones.' }}</div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Información de registro
+                </h3>
+
+                <div class="mb-4">
+                    <div class="text-secondary small">Identificador</div>
+                    <div class="fw-semibold">
+                        CLI-{{ "%05d"|format(client.id) }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="text-secondary small">Fecha de alta</div>
+                    <div>{{ client.created_at.strftime('%d/%m/%Y') }}</div>
+                </div>
+
+                <div>
+                    <div class="text-secondary small">Última modificación</div>
+                    <div>{{ client.updated_at.strftime('%d/%m/%Y') }}</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "layout.html" %}
+
+{% block title %}
+{{ 'Editar cliente' if editing else 'Nuevo cliente' }} | LexFlow
+{% endblock %}
+
+{% block page_title %}Clientes{% endblock %}
+
+{% macro render_field(field, columns=6, css="form-control") %}
+<div class="col-md-{{ columns }}">
+    {{ field.label(class="form-label") }}
+    {% if field.flags.required %}
+        <span class="text-danger">*</span>
+    {% endif %}
+
+    {{ field(class=css + (" is-invalid" if field.errors else "")) }}
+
+    {% for error in field.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% block page_content %}
+
+<div class="mb-4">
+    <a href="{{ url_for('clients.index') }}"
+       class="text-decoration-none text-secondary small">
+        ← Volver a clientes
+    </a>
+
+    <h2 class="h4 fw-bold mt-3">
+        {{ 'Editar cliente' if editing else 'Nuevo cliente' }}
+    </h2>
+
+    <p class="text-secondary">
+        Los campos marcados con * son obligatorios.
+    </p>
+</div>
+
+<form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    {% for error in form.csrf_token.errors %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endfor %}
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                Datos identificativos
+            </h3>
+
+            <div class="row g-3">
+                {{ render_field(form.client_type, 4, "form-select") }}
+                {{ render_field(form.name, 8) }}
+                {{ render_field(form.tax_id, 6) }}
+
+                <div class="col-md-6 d-flex align-items-end pb-2">
+                    <div class="form-check form-switch">
+                        {{ form.is_active(class="form-check-input") }}
+                        {{ form.is_active.label(class="form-check-label") }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                Información de contacto
+            </h3>
+
+            <div class="row g-3">
+                {{ render_field(form.email) }}
+                {{ render_field(form.phone) }}
+            </div>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                Dirección
+            </h3>
+
+            <div class="row g-3">
+                {{ render_field(form.address, 12) }}
+                {{ render_field(form.postal_code, 3) }}
+                {{ render_field(form.city, 5) }}
+                {{ render_field(form.province, 4) }}
+            </div>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                Observaciones
+            </h3>
+
+            {{ form.notes(
+                class="form-control",
+                rows=5,
+                maxlength=5000,
+                aria_label="Observaciones",
+                placeholder="Información adicional sobre el cliente..."
+            ) }}
+
+            {% for error in form.notes.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="d-flex justify-content-end gap-3 mb-4">
+        <a href="{{ url_for('clients.index') }}"
+           class="btn btn-outline-secondary align-content-center">
+            Cancelar
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+            {{ 'Guardar cambios' if editing else 'Crear cliente' }}
+        </button>
+    </div>
+</form>
+
+{% endblock %}
