@@ -89,6 +89,57 @@
         <section class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4">
                 <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Documentación del cliente
+                </h3>
+
+                <p class="text-secondary small">
+                    Consulta los documentos del cliente y de todos
+                    sus expedientes asociados.
+                </p>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('documents.index', client_id=client.id) }}"
+                       class="btn btn-outline-primary">
+                        Ver documentos
+                    </a>
+
+                    <a href="{{ url_for('documents.upload', client_id=client.id) }}"
+                       class="btn btn-primary">
+                        + Subir documento
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Expedientes asociados
+                </h3>
+
+                <div class="display-6 fw-bold mb-3">
+                    {{ client.cases|length }}
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('cases.index', client_id=client.id) }}"
+                       class="btn btn-outline-primary">
+                        Ver expedientes
+                    </a>
+
+                    {% if client.is_active %}
+                    <a href="{{ url_for('cases.create', client_id=client.id) }}"
+                       class="btn btn-primary">
+                        + Nuevo expediente
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
                     Información de registro
                 </h3>
 

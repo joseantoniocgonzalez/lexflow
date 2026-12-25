@@ -1,0 +1,221 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ case.reference }} | LexFlow{% endblock %}
+{% block page_title %}Ficha de expediente{% endblock %}
+
+{% macro field(label, value) %}
+<div class="col-md-6">
+    <div class="text-secondary small mb-1">{{ label }}</div>
+    <div class="fw-medium text-break">{{ value or '—' }}</div>
+</div>
+{% endmacro %}
+
+{% block page_content %}
+
+{% set statuses = {
+    'open': ('Abierto', 'primary'),
+    'in_progress': ('En trámite', 'info'),
+    'suspended': ('Suspendido', 'warning'),
+    'closed': ('Cerrado', 'success'),
+    'archived': ('Archivado', 'secondary')
+} %}
+
+{% set priorities = {
+    'low': ('Baja', 'secondary'),
+    'normal': ('Normal', 'primary'),
+    'high': ('Alta', 'warning'),
+    'urgent': ('Urgente', 'danger')
+} %}
+
+{% set jurisdictions = {
+    'civil': 'Civil',
+    'penal': 'Penal',
+    'social': 'Social / Laboral',
+    'administrative': 'Contencioso-administrativo',
+    'commercial': 'Mercantil',
+    'family': 'Familia',
+    'tax': 'Fiscal y tributario',
+    'immigration': 'Extranjería',
+    'other': 'Otros'
+} %}
+
+<div class="mb-4">
+    <a href="{{ url_for('cases.index') }}"
+       class="text-secondary text-decoration-none small">
+        ← Volver a expedientes
+    </a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
+    <div>
+        <div class="text-secondary small fw-semibold mb-2">
+            {{ case.reference }}
+        </div>
+
+        <h2 class="h4 fw-bold mb-3">{{ case.title }}</h2>
+
+        <span class="badge text-bg-{{ statuses[case.status][1] }}">
+            {{ statuses[case.status][0] }}
+        </span>
+
+        <span class="badge text-bg-{{ priorities[case.priority][1] }} ms-1">
+            Prioridad {{ priorities[case.priority][0]|lower }}
+        </span>
+
+        <span class="badge text-bg-light border ms-1">
+            {{ jurisdictions.get(case.jurisdiction, case.jurisdiction) }}
+        </span>
+    </div>
+
+    <a href="{{ url_for('cases.edit', case_id=case.id) }}"
+       class="btn btn-primary">
+        Editar expediente
+    </a>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-8">
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Descripción del asunto
+                </h3>
+
+                <div class="text-break"
+                     style="white-space: pre-wrap;">{{ case.description or 'Sin descripción.' }}</div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Datos judiciales
+                </h3>
+
+                <div class="row g-4">
+                    {{ field('Tipo de procedimiento', case.procedure_type) }}
+                    {{ field('Órgano judicial', case.court) }}
+                    {{ field('Número de autos', case.court_reference) }}
+                    {{ field('Parte contraria', case.opposing_party) }}
+                </div>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Observaciones internas
+                </h3>
+
+                <div class="text-break"
+                     style="white-space: pre-wrap;">{{ case.notes or 'Sin observaciones.' }}</div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Documentación del expediente
+                </h3>
+
+                <div class="display-6 fw-bold mb-1">
+                    {{ case.documents|length }}
+                </div>
+
+                <p class="text-secondary small mb-3">
+                    Documentos asociados
+                </p>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('documents.index', case_id=case.id) }}"
+                       class="btn btn-outline-primary">
+                        Ver documentos
+                    </a>
+
+                    <a href="{{ url_for('documents.upload', case_id=case.id) }}"
+                       class="btn btn-primary">
+                        + Subir documento
+                    </a>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Cliente asociado
+                </h3>
+
+                <div class="fw-semibold mb-2">
+                    {{ case.client.name }}
+                </div>
+
+                <div class="text-secondary small mb-2">
+                    {{ case.client.tax_id or 'Sin DNI/NIF' }}
+                </div>
+
+                <div class="text-secondary small mb-2 text-break">
+                    {{ case.client.email or 'Sin correo electrónico' }}
+                </div>
+
+                <div class="text-secondary small mb-3">
+                    {{ case.client.phone or 'Sin teléfono' }}
+                </div>
+
+                <a href="{{ url_for('clients.detail', client_id=case.client_id) }}"
+                   class="btn btn-outline-primary btn-sm w-100">
+                    Ver ficha del cliente
+                </a>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                    Fechas y vencimientos
+                </h3>
+
+                <div class="mb-4">
+                    <div class="text-secondary small">Fecha de apertura</div>
+                    <div class="fw-medium">
+                        {{ case.opening_date.strftime('%d/%m/%Y') }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="text-secondary small">Próximo vencimiento</div>
+                    <div class="fw-semibold">
+                        {{ case.next_deadline.strftime('%d/%m/%Y')
+                           if case.next_deadline else 'Sin determinar' }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="text-secondary small">Fecha de cierre</div>
+                    <div class="fw-medium">
+                        {{ case.closing_date.strftime('%d/%m/%Y')
+                           if case.closing_date else 'Sin registrar' }}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-secondary small">Última modificación</div>
+                    <div>
+                        {{ case.updated_at.strftime('%d/%m/%Y') }}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

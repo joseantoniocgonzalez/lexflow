@@ -1,0 +1,221 @@
+{% extends "layout.html" %}
+
+{% block title %}Documentos | LexFlow{% endblock %}
+{% block page_title %}Documentos{% endblock %}
+
+{% block page_content %}
+
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="h4 fw-bold mb-1">Gestión documental</h2>
+        <p class="text-secondary mb-0">
+            {{ pagination.total }} documentos encontrados
+        </p>
+    </div>
+
+    <a href="{{ url_for('documents.upload',
+        client_id=client_id, case_id=case_id) }}"
+       class="btn btn-primary">
+        + Subir documento
+    </a>
+</div>
+
+{% if client_id or case_id %}
+<div class="alert alert-info d-flex justify-content-between">
+    <span>
+        {% if case_id %}
+            Documentos del expediente seleccionado
+        {% else %}
+            Documentos del cliente y sus expedientes
+        {% endif %}
+    </span>
+    <a href="{{ url_for('documents.index') }}"
+       class="alert-link">
+        Ver todos
+    </a>
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+
+            {% if client_id %}
+            <input type="hidden" name="client_id" value="{{ client_id }}">
+            {% endif %}
+
+            {% if case_id %}
+            <input type="hidden" name="case_id" value="{{ case_id }}">
+            {% endif %}
+
+            <div class="col-lg-6">
+                <input type="search" name="q" value="{{ search }}"
+                       class="form-control"
+                       aria-label="Buscar documentos"
+                       placeholder="Nombre del archivo o descripción">
+            </div>
+
+            <div class="col-lg-3">
+                <select name="category" class="form-select"
+                        aria-label="Categoría documental">
+                    <option value="all">Todas las categorías</option>
+
+                    {% for key, label in categories.items() %}
+                    <option value="{{ key }}"
+                        {{ 'selected' if category == key }}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-lg-3 d-flex gap-2">
+                <button class="btn btn-primary flex-grow-1"
+                        type="submit">
+                    Buscar
+                </button>
+
+                <a href="{{ url_for('documents.index',
+                    client_id=client_id, case_id=case_id) }}"
+                   class="btn btn-outline-secondary align-content-center">
+                    Limpiar
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Documento</th>
+                    <th>Categoría</th>
+                    <th>Cliente / Expediente</th>
+                    <th>Tamaño</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for document in pagination.items %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-break">
+                            {{ document.original_name }}
+                        </div>
+
+                        <div class="small text-secondary">
+                            {{ document.uploader.name }}
+                        </div>
+
+                        {% if document.description %}
+                        <div class="small text-secondary mt-1">
+                            {{ document.description|truncate(70) }}
+                        </div>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="badge text-bg-light border">
+                            {{ categories.get(document.category, 'Otros') }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if document.case %}
+                            <a href="{{ url_for('cases.detail',
+                                case_id=document.case.id) }}"
+                               class="text-decoration-none fw-semibold">
+                                {{ document.case.reference }}
+                            </a>
+
+                            <div class="small text-secondary">
+                                {{ document.case.client.name }}
+                            </div>
+                        {% elif document.client %}
+                            <a href="{{ url_for('clients.detail',
+                                client_id=document.client.id) }}"
+                               class="text-decoration-none">
+                                {{ document.client.name }}
+                            </a>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-nowrap">
+                        {{ document.file_size|filesizeformat(true) }}
+                    </td>
+
+                    <td class="text-nowrap">
+                        {{ document.created_at.strftime('%d/%m/%Y') }}
+                    </td>
+
+                    <td class="text-nowrap">
+                        {% if document.mime_type in [
+                            'application/pdf',
+                            'image/jpeg',
+                            'image/png',
+                            'text/plain'
+                        ] %}
+                        <a href="{{ url_for('documents.preview',
+                            document_id=document.id) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-sm btn-outline-primary">
+                            Ver
+                        </a>
+                        {% endif %}
+
+                        <a href="{{ url_for('documents.download',
+                            document_id=document.id) }}"
+                           class="btn btn-sm btn-outline-secondary">
+                            Descargar
+                        </a>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6"
+                        class="text-center text-secondary p-5">
+                        No se encontraron documentos.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if pagination.pages > 1 %}
+    <div class="card-footer bg-white p-3">
+        <nav aria-label="Paginación de documentos">
+            <ul class="pagination mb-0 justify-content-center">
+
+                {% for page in pagination.iter_pages() %}
+                    {% if page %}
+                    <li class="page-item {{ 'active' if page == pagination.page }}">
+                        <a class="page-link"
+                           href="{{ url_for('documents.index',
+                               page=page, q=search, category=category,
+                               client_id=client_id, case_id=case_id) }}">
+                            {{ page }}
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">…</span>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

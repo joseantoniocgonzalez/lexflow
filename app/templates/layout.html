@@ -29,6 +29,18 @@
                {{ 'active' if request.blueprint == 'clients' else '' }}">
                 Clientes
             </a>
+        
+            <a href="{{ url_for('cases.index') }}"
+               class="nav-link text-white
+               {{ 'active' if request.blueprint == 'cases' else '' }}">
+                Expedientes
+            </a>
+        
+            <a href="{{ url_for('documents.index') }}"
+               class="nav-link text-white
+               {{ 'active' if request.blueprint == 'documents' else '' }}">
+                Documentos
+            </a>
         </nav>
 
     </aside>

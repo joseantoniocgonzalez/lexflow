@@ -17,9 +17,13 @@ def create_app(config_class=Config):
     from app.auth.routes import auth
     from app.dashboard.routes import dashboard
     from app.clients.routes import clients
+    from app.cases.routes import cases
+    from app.documents.routes import documents
 
     app.register_blueprint(auth)
     app.register_blueprint(dashboard)
     app.register_blueprint(clients)
+    app.register_blueprint(cases)
+    app.register_blueprint(documents)
 
     return app

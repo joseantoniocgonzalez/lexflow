@@ -149,3 +149,73 @@ class Case(db.Model):
     @property
     def reference(self):
         return f"EXP-{self.created_at.year}-{self.id:04d}"
+
+
+class Document(db.Model):
+    __tablename__ = "documents"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    original_name = db.Column(
+        db.String(255), nullable=False, index=True
+    )
+
+    stored_name = db.Column(
+        db.String(255), nullable=False, unique=True
+    )
+
+    mime_type = db.Column(db.String(150), nullable=False)
+    file_size = db.Column(db.BigInteger, nullable=False)
+
+    category = db.Column(
+        db.String(50), nullable=False, default="other"
+    )
+
+    description = db.Column(db.Text)
+
+    client_id = db.Column(
+        db.Integer,
+        db.ForeignKey("clients.id", ondelete="RESTRICT"),
+        index=True
+    )
+
+    case_id = db.Column(
+        db.Integer,
+        db.ForeignKey("cases.id", ondelete="RESTRICT"),
+        index=True
+    )
+
+    uploaded_by = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="RESTRICT"),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        server_default=db.func.now(),
+        nullable=False
+    )
+
+    client = db.relationship(
+        "Client",
+        backref=db.backref("documents", passive_deletes="all")
+    )
+
+    case = db.relationship(
+        "Case",
+        backref=db.backref("documents", passive_deletes="all")
+    )
+
+    uploader = db.relationship("User")
+
+    __table_args__ = (
+        db.CheckConstraint(
+            "(client_id IS NOT NULL) <> (case_id IS NOT NULL)",
+            name="ck_documents_single_owner"
+        ),
+        db.CheckConstraint(
+            "file_size > 0",
+            name="ck_documents_positive_size"
+        ),
+    )

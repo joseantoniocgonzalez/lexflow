@@ -1,0 +1,178 @@
+{% extends "layout.html" %}
+
+{% block title %}Subir documento | LexFlow{% endblock %}
+{% block page_title %}Gestión documental{% endblock %}
+
+{% block page_content %}
+
+<div class="mb-4">
+    <a href="{{ url_for('documents.index') }}"
+       class="text-secondary text-decoration-none small">
+        ← Volver a documentos
+    </a>
+
+    <h2 class="h4 fw-bold mt-3">Subir documento</h2>
+
+    <p class="text-secondary">
+        Vincula un archivo a un cliente o expediente del despacho.
+    </p>
+</div>
+
+{% if form.destination.choices.values()|map('length')|sum <= 1 %}
+
+<div class="alert alert-warning">
+    Debes registrar un cliente antes de subir documentos.
+    <a href="{{ url_for('clients.create') }}" class="alert-link">
+        Registrar cliente
+    </a>
+</div>
+
+{% else %}
+
+<form method="POST" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+
+    {% for error in form.csrf_token.errors %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endfor %}
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <section class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                        Información del documento
+                    </h3>
+
+                    <div class="mb-4">
+                        {{ form.destination.label(class="form-label") }}
+                        <span class="text-danger">*</span>
+
+                        {{ form.destination(
+                            class="form-select" +
+                            (" is-invalid" if form.destination.errors else "")
+                        ) }}
+
+                        {% for error in form.destination.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.category.label(class="form-label") }}
+                        <span class="text-danger">*</span>
+
+                        {{ form.category(
+                            class="form-select" +
+                            (" is-invalid" if form.category.errors else "")
+                        ) }}
+
+                        {% for error in form.category.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.description.label(class="form-label") }}
+
+                        {{ form.description(
+                            class="form-control",
+                            rows=5,
+                            maxlength=2000,
+                            placeholder="Descripción breve del contenido..."
+                        ) }}
+
+                        {% for error in form.description.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                        Archivo adjunto
+                    </h3>
+
+                    <div class="border rounded-3 bg-light p-4">
+
+                        {{ form.file.label(class="form-label fw-semibold") }}
+                        <span class="text-danger">*</span>
+
+                        {{ form.file(
+                            class="form-control",
+                            accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.txt"
+                        ) }}
+
+                        {% for error in form.file.errors %}
+                            <div class="text-danger small mt-2">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <div class="form-text mt-2">
+                            Formatos admitidos: PDF, DOCX, XLSX,
+                            JPG, JPEG, PNG y TXT.
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <div class="col-lg-4">
+            <section class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                        Información de subida
+                    </h3>
+
+                    <div class="mb-4">
+                        <div class="text-secondary small">
+                            Usuario
+                        </div>
+                        <div class="fw-semibold">
+                            {{ current_user.name }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="text-secondary small">
+                            Límite de la solicitud
+                        </div>
+                        <div class="fw-semibold">16 MB</div>
+                    </div>
+
+                    <p class="small text-secondary">
+                        El documento conservará su nombre original
+                        y quedará asociado al destino seleccionado.
+                    </p>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            Subir documento
+                        </button>
+
+                        <a href="{{ url_for('documents.index') }}"
+                           class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+    </div>
+</form>
+
+{% endif %}
+{% endblock %}

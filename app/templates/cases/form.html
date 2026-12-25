@@ -1,0 +1,154 @@
+{% extends "layout.html" %}
+
+{% block title %}
+{{ 'Editar expediente' if editing else 'Nuevo expediente' }} | LexFlow
+{% endblock %}
+
+{% block page_title %}Expedientes{% endblock %}
+
+{% macro render_field(field, columns=6, css="form-control") %}
+<div class="col-md-{{ columns }}">
+    {{ field.label(class="form-label") }}
+
+    {% if field.flags.required %}
+        <span class="text-danger">*</span>
+    {% endif %}
+
+    {{ field(class=css + (" is-invalid" if field.errors else "")) }}
+
+    {% for error in field.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% block page_content %}
+
+<div class="mb-4">
+    <a href="{{ url_for('cases.index') }}"
+       class="text-secondary text-decoration-none small">
+        ← Volver a expedientes
+    </a>
+
+    <h2 class="h4 fw-bold mt-3">
+        {% if editing %}
+            Editar expediente {{ case.reference }}
+        {% else %}
+            Nuevo expediente
+        {% endif %}
+    </h2>
+
+    <p class="text-secondary">
+        Los campos marcados con * son obligatorios.
+    </p>
+</div>
+
+{% if form.client_id.choices|length <= 1 %}
+<div class="alert alert-warning">
+    No hay clientes activos disponibles.
+    <a href="{{ url_for('clients.create') }}" class="alert-link">
+        Registrar un cliente
+    </a>
+</div>
+{% else %}
+
+<form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    {% for error in form.csrf_token.errors %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endfor %}
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                Información general
+            </h3>
+
+            <div class="row g-3">
+                {{ render_field(form.client_id, 6, "form-select") }}
+                {{ render_field(form.jurisdiction, 6, "form-select") }}
+                {{ render_field(form.title, 12) }}
+
+                <div class="col-12">
+                    {{ form.description.label(class="form-label") }}
+                    {{ form.description(
+                        class="form-control",
+                        rows=4,
+                        maxlength=10000,
+                        placeholder="Descripción del asunto jurídico..."
+                    ) }}
+                    {% for error in form.description.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                {{ render_field(form.status, 6, "form-select") }}
+                {{ render_field(form.priority, 6, "form-select") }}
+            </div>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                Datos judiciales
+            </h3>
+
+            <div class="row g-3">
+                {{ render_field(form.procedure_type) }}
+                {{ render_field(form.court) }}
+                {{ render_field(form.court_reference) }}
+                {{ render_field(form.opposing_party) }}
+            </div>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                Fechas y vencimientos
+            </h3>
+
+            <div class="row g-3">
+                {{ render_field(form.opening_date, 4) }}
+                {{ render_field(form.next_deadline, 4) }}
+                {{ render_field(form.closing_date, 4) }}
+            </div>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 fw-bold border-bottom pb-3 mb-4">
+                Observaciones internas
+            </h3>
+
+            {{ form.notes(
+                class="form-control",
+                rows=5,
+                maxlength=10000,
+                aria_label="Observaciones internas",
+                placeholder="Anotaciones privadas del despacho..."
+            ) }}
+
+            {% for error in form.notes.errors %}
+                <div class="text-danger small mt-1">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="d-flex justify-content-end gap-3 mb-4">
+        <a href="{{ url_for('cases.index') }}"
+           class="btn btn-outline-secondary align-content-center">
+            Cancelar
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+            {{ 'Guardar cambios' if editing else 'Crear expediente' }}
+        </button>
+    </div>
+</form>
+
+{% endif %}
+{% endblock %}
