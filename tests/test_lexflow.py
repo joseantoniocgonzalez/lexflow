@@ -219,3 +219,31 @@ class DemoTests(unittest.TestCase):
         rows = list(excerpts(text))
         self.assertEqual(rows[0], "Documentación pendiente Solicitar los justificantes que faltan.")
         self.assertNotIn("Próximo vencimiento", rows[0])
+
+    def test_dashboard_overdue_task_count_and_link(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Europe/Madrid")).date()
+        yesterday = today - timedelta(days=1)
+        self.assertEqual(build_summary(today)["overdue_tasks"], 0)
+        tasks = [Task(title=f"Atrasada {i}", case_id=1, due_date=yesterday)
+                 for i in range(7)]
+        db.session.add_all(tasks + [
+            Task(title="Hoy", case_id=1, due_date=today),
+            Task(title="Mañana", case_id=2, due_date=today + timedelta(days=1)),
+        ])
+        db.session.commit()
+        self.assertEqual(build_summary(today)["overdue_tasks"], 7)
+        self.assertEqual(len(build_summary(today)["pending_tasks"]), 5)
+        ident = tasks[0].id
+        self.post(f"/tareas/{ident}/completar")
+        self.assertEqual(build_summary(today)["overdue_tasks"], 6)
+        home = self.web.get("/").text
+        link = 'href="/tareas/?status=late"'
+        self.assertIn(link, home)
+        card = home.split(link, 1)[1].split("</a>", 1)[0]
+        self.assertIn("Tareas vencidas", card)
+        self.assertRegex(card, r'text-danger">\s*6\s*<')
+        self.assertIn("6 tareas · Vencidas", self.web.get("/tareas/?status=late").text)
+        self.post(f"/tareas/{ident}/reabrir")
+        self.assertEqual(build_summary(today)["overdue_tasks"], 7)

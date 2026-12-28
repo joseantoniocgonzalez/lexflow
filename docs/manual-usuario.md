@@ -12,6 +12,8 @@ Introduce el correo y la contraseña de tu cuenta y pulsa **Iniciar sesión**. E
 
 El panel permite organizar el día. **Próximos vencimientos** muestra los expedientes abiertos o en trámite que vencen hoy o en los seis días siguientes. Si la semana está libre, aparecen hasta cinco fechas posteriores, separadas del recuento semanal. **Asuntos urgentes** reúne los expedientes activos marcados con prioridad urgente. Puedes abrirlos pulsando el asunto.
 
+Pulsa **Tareas vencidas** para ver todas las tareas pendientes cuya fecha límite ya pasó. El contador aparece en rojo si hay retrasos. Las tareas de hoy empiezan a contar como vencidas mañana si siguen pendientes. El total incluye las que no caben en la lista de cinco tareas de Inicio.
+
 ![Panel con cuatro próximos vencimientos y dos asuntos urgentes](images/panel.webp)
 
 *Las capturas proceden de distintas fases de la demostración. Las cifras y fechas cambian con la actividad del despacho. La versión con tareas también muestra hasta cinco tareas pendientes en Inicio.*

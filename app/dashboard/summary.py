@@ -55,6 +55,11 @@ def build_summary(today=None):
     return {
         "later": later,
         "pending_tasks": pending,
+        "overdue_tasks": db.session.scalar(
+            db.select(func.count(Task.id)).where(
+                Task.completed_at.is_(None), Task.due_date < today
+            )
+        ),
         "today": today,
         "end": end,
         "stats": stats,

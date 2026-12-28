@@ -11,7 +11,7 @@ clear
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-La [batería de pruebas](../tests/test_lexflow.py) crea una base SQLite en memoria y una carpeta temporal para los archivos de cada prueba. Genera un PDF de dos páginas para comprobar que la referencia apunta a la página correcta. Los catorce casos pasaron en el entorno de revisión.
+La [batería de pruebas](../tests/test_lexflow.py) crea una base SQLite en memoria y una carpeta temporal para los archivos de cada prueba. Genera un PDF de dos páginas para comprobar que la referencia apunta a la página correcta. Los quince casos pasaron en el entorno de revisión.
 
 | Área | Comprobación |
 | --- | --- |
@@ -21,6 +21,7 @@ La [batería de pruebas](../tests/test_lexflow.py) crea una base SQLite en memor
 | Alta de tareas | Precarga de notas y rechazo de títulos vacíos, expedientes inexistentes o cerrados |
 | Filtros | Separación de tareas vencidas, de hoy y futuras por expediente |
 | Panel | Último día de la semana, fechas posteriores, vencidos y exclusión de archivados |
+| Tareas vencidas | Contador completo, enlace al filtro, exclusión de hoy y actualización tras completar o reabrir |
 | PDF | Consulta, referencia a la página 2 y descarga |
 | Alcance documental | Separación de expedientes de un mismo cliente, texto HTML escapado y archivo ausente |
 | Formato | Rechazo de un archivo inválido con extensión PDF |
