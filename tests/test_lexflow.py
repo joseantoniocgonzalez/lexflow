@@ -149,3 +149,29 @@ class DemoTests(unittest.TestCase):
         self.assertEqual(rank(rows, "revision"), rows[:1])
         self.assertEqual(rank(rows, "sanción"), [])
         self.assertEqual(len(rank(rows + rows)), 2)
+
+    def test_create_account_interactively(self):
+        runner = self.app.test_cli_runner()
+        args = ["crear-usuario", "--nombre", "Equipo", "--correo", "Equipo@example.com"]
+        self.assertNotEqual(runner.invoke(args=args, input="corta\ncorta\n").exit_code, 0)
+        secret = "solo-para-test-local"
+        result = runner.invoke(args=args, input=(secret + "\n") * 2)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertNotIn(secret, result.output)
+        user = db.session.scalar(db.select(User).filter_by(email="equipo@example.com"))
+        self.assertTrue(user.check_password(secret))
+        self.assertIn("ya está registrado", runner.invoke(args=args).output)
+        self.assertNotIn("--password", runner.invoke(args=["crear-usuario", "--help"]).output)
+
+    def test_task_filters(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("Europe/Madrid")).date()
+        for delta, title in [(-1, "Plazo anterior"), (0, "Plazo actual"), (1, "Plazo posterior")]:
+            db.session.add(Task(case_id=1, title=title, due_date=today + timedelta(days=delta)))
+        db.session.commit()
+        for status, expected in [("today", "Plazo actual"), ("late", "Plazo anterior")]:
+            html = self.web.get("/tareas/?status=" + status).text
+            self.assertIn(expected, html)
+            self.assertEqual(html.count("Plazo "), 1)
+        self.assertNotIn("Plazo ", self.web.get("/tareas/?case_id=2").text)
