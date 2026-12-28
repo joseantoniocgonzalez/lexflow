@@ -3,7 +3,20 @@
 {% block title %}Panel de control | LexFlow{% endblock %}
 {% block page_title %}Panel de control{% endblock %}
 
+{% macro ficha(e) %}
+<a class="fw-semibold text-decoration-none text-break"
+   href="{{ url_for('cases.detail', case_id=e.id) }}">
+    {{ e.title }}
+</a>
+<div class="small text-secondary mt-1">
+    {{ e.reference }} · {{ e.client.name }}
+</div>
+{% endmacro %}
+
 {% block page_content %}
+
+{% set s = summary.stats %}
+{% set hoy = summary.today %}
 
 <div class="d-flex flex-wrap justify-content-between
             align-items-center gap-3 mb-4">
@@ -11,124 +24,259 @@
         <h2 class="h4 fw-bold mb-1">
             Hola, {{ current_user.name }}
         </h2>
-        <p class="text-secondary mb-0">
-            Resumen de la actividad del despacho
-        </p>
+        <div class="text-secondary">
+            Actividad del despacho · {{ hoy.strftime('%d/%m/%Y') }}
+        </div>
     </div>
 
-    <a href="{{ url_for('clients.create') }}"
-       class="btn btn-primary">
-        + Nuevo cliente
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary align-content-center"
+           href="{{ url_for('clients.create') }}">
+            + Nuevo cliente
+        </a>
+
+        <a class="btn btn-primary"
+           href="{{ url_for('cases.create') }}">
+            + Nuevo expediente
+        </a>
+    </div>
 </div>
 
-<div class="row g-4 mb-4">
+<!-- INDICADORES PRINCIPALES -->
 
-    <div class="col-md-4">
-        <a href="{{ url_for('clients.index', status='all') }}"
-           class="card border-0 shadow-sm text-decoration-none h-100">
-            <div class="card-body p-4">
-                <div class="text-secondary small fw-semibold mb-2">
-                    TOTAL DE CLIENTES
-                </div>
-                <div class="display-6 fw-bold text-dark">
-                    {{ total_clients }}
-                </div>
-                <div class="small text-primary mt-3">
-                    Ver todos →
-                </div>
+<div class="row g-3 mb-4">
+
+{% for nombre, valor, detalle, enlace, color in [
+    ('Clientes', total_clients,
+     'Activos ' ~ active_clients ~ ' · Inactivos ' ~ inactive_clients,
+     url_for('clients.index', status='all'), 'primary'),
+
+    ('Expedientes', s.total,
+     'Abiertos ' ~ s.opened ~ ' · En trámite ' ~ s.in_progress,
+     url_for('cases.index'), 'success'),
+
+    ('Documentos', summary.documents,
+     'Gestión documental',
+     url_for('documents.index'), 'secondary'),
+
+    ('Urgentes', s.urgent,
+     'Abiertos o en trámite',
+     '#urgentes', 'danger' if s.urgent else 'secondary')
+] %}
+
+    <div class="col-6 col-xl-3">
+        <a href="{{ enlace }}"
+           class="card h-100 border-0 shadow-sm
+                  text-decoration-none p-3 p-lg-4">
+
+            <div class="d-flex justify-content-between fw-semibold">
+                {{ nombre }}
+                <span class="text-secondary" aria-hidden="true">→</span>
             </div>
+
+            <div class="display-6 fw-bold my-2 text-{{ color }}">
+                {{ valor }}
+            </div>
+
+            <div class="small text-secondary">
+                {{ detalle }}
+            </div>
+
         </a>
     </div>
 
-    <div class="col-md-4">
-        <a href="{{ url_for('clients.index', status='active') }}"
-           class="card border-0 shadow-sm text-decoration-none h-100">
-            <div class="card-body p-4">
-                <div class="text-secondary small fw-semibold mb-2">
-                    CLIENTES ACTIVOS
-                </div>
-                <div class="display-6 fw-bold text-success">
-                    {{ active_clients }}
-                </div>
-                <div class="small text-primary mt-3">
-                    Ver activos →
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <div class="col-md-4">
-        <a href="{{ url_for('clients.index', status='inactive') }}"
-           class="card border-0 shadow-sm text-decoration-none h-100">
-            <div class="card-body p-4">
-                <div class="text-secondary small fw-semibold mb-2">
-                    CLIENTES INACTIVOS
-                </div>
-                <div class="display-6 fw-bold text-secondary">
-                    {{ inactive_clients }}
-                </div>
-                <div class="small text-primary mt-3">
-                    Ver inactivos →
-                </div>
-            </div>
-        </a>
-    </div>
-
+{% endfor %}
 </div>
 
-<section class="card border-0 shadow-sm">
-    <div class="card-header bg-white p-4 d-flex
-                justify-content-between align-items-center">
-        <h3 class="h6 fw-bold mb-0">Últimos clientes registrados</h3>
+<div class="row g-4">
 
-        <a href="{{ url_for('clients.index', status='all') }}"
-           class="text-decoration-none small">
-            Ver todos →
-        </a>
-    </div>
+    <div class="col-xl-8">
 
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th class="p-3">Cliente</th>
-                    <th>Tipo</th>
-                    <th>Fecha de alta</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for client in recent_clients %}
-                <tr>
-                    <td class="p-3">
-                        <a href="{{ url_for('clients.detail', client_id=client.id) }}"
-                           class="fw-semibold text-decoration-none">
-                            {{ client.name }}
-                        </a>
-                    </td>
-                    <td>
-                        {{ 'Empresa' if client.client_type == 'company' else 'Particular' }}
-                    </td>
-                    <td>{{ client.created_at.strftime('%d/%m/%Y') }}</td>
-                    <td>
-                        {% if client.is_active %}
-                            <span class="badge text-bg-success">Activo</span>
+        <!-- PLAZOS VENCIDOS -->
+
+        {% if s.overdue %}
+        <section class="card border-danger-subtle shadow-sm p-4 mb-4">
+
+            <h3 class="h5 fw-bold text-danger">
+                Plazos vencidos ({{ s.overdue }})
+            </h3>
+
+            {% for e in summary.overdue_cases %}
+            <div class="py-2 border-top">
+                <strong class="text-danger me-2">
+                    {{ e.next_deadline.strftime('%d/%m/%Y') }}
+                </strong>
+
+                {{ ficha(e) }}
+            </div>
+            {% endfor %}
+
+        </section>
+        {% endif %}
+
+        <!-- PRÓXIMOS VENCIMIENTOS -->
+
+        <section class="card border-0 shadow-sm p-3 p-lg-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-center gap-2">
+
+                <h3 class="h5 fw-bold mb-0">
+                    Próximos vencimientos
+                </h3>
+
+                <span class="badge rounded-pill text-bg-primary">
+                    {{ s.upcoming }}
+                </span>
+            </div>
+
+            <p class="small text-secondary mt-1">
+                Del {{ hoy.strftime('%d/%m/%Y') }}
+                al {{ summary.end.strftime('%d/%m/%Y') }}
+            </p>
+
+            {% for e in summary.deadlines %}
+
+                {% set dias = (e.next_deadline - hoy).days %}
+
+                <div class="border-top py-3 d-flex gap-3
+                            align-items-start">
+
+                    <div class="text-center flex-shrink-0"
+                         style="width: 4.5rem">
+
+                        <div class="fw-bold">
+                            {{ e.next_deadline.strftime('%d/%m') }}
+                        </div>
+
+                        {% if dias == 0 %}
+                            <span class="badge text-bg-danger">
+                                Hoy
+                            </span>
+
+                        {% elif dias == 1 %}
+                            <span class="badge text-bg-warning">
+                                Mañana
+                            </span>
+
                         {% else %}
-                            <span class="badge text-bg-secondary">Inactivo</span>
+                            <small class="text-secondary">
+                                En {{ dias }} días
+                            </small>
                         {% endif %}
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="4" class="text-center p-5 text-secondary">
-                        Todavía no hay clientes registrados.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+
+                    </div>
+
+                    <div>
+                        {{ ficha(e) }}
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <p class="text-secondary py-3">
+                    No hay vencimientos en estos siete días.
+                </p>
+
+            {% endfor %}
+
+            <a class="border-top pt-3 small text-decoration-none"
+               href="{{ url_for('cases.index') }}">
+                Ver todos los expedientes →
+            </a>
+
+        </section>
+
     </div>
-</section>
+
+    <div class="col-xl-4">
+
+        <!-- ASUNTOS URGENTES -->
+
+        <section id="urgentes"
+                 class="card border-0 shadow-sm p-3 p-lg-4 mb-4">
+
+            <h3 class="h5 fw-bold mb-3">
+                Asuntos urgentes
+            </h3>
+
+            {% for e in summary.urgent_cases %}
+
+                <div class="border-top py-3">
+
+                    {{ ficha(e) }}
+
+                    <div class="small fw-semibold text-danger mt-2">
+
+                        {% if e.next_deadline %}
+                            {{ 'Venció el' if e.next_deadline < hoy else 'Vence el' }}
+                            {{ e.next_deadline.strftime('%d/%m/%Y') }}
+                        {% else %}
+                            Sin vencimiento registrado
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <p class="text-secondary mb-0">
+                    No hay asuntos urgentes pendientes.
+                </p>
+
+            {% endfor %}
+
+        </section>
+
+        <!-- ÚLTIMOS CLIENTES -->
+
+        <section class="card border-0 shadow-sm p-3 p-lg-4">
+
+            <h3 class="h5 fw-bold mb-3">
+                Últimos clientes
+            </h3>
+
+            {% for cliente in recent_clients %}
+
+                <a class="border-top py-2 text-decoration-none text-break"
+                   href="{{ url_for('clients.detail', client_id=cliente.id) }}">
+
+                    {{ cliente.name }}
+
+                    <small class="d-block text-secondary">
+                        {{ cliente.created_at.strftime('%d/%m/%Y') }} ·
+                        {{ 'Empresa' if cliente.client_type == 'company' else 'Particular' }} ·
+                        {{ 'Activo' if cliente.is_active else 'Inactivo' }}
+                    </small>
+
+                </a>
+
+            {% else %}
+
+                <p class="text-secondary">
+                    Todavía no hay clientes registrados.
+                </p>
+
+            {% endfor %}
+
+            <div class="border-top pt-3 d-flex gap-3 small">
+
+                <a href="{{ url_for('clients.index', status='active') }}">
+                    Ver activos
+                </a>
+
+                <a href="{{ url_for('clients.index', status='inactive') }}">
+                    Ver inactivos
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
 
 {% endblock %}

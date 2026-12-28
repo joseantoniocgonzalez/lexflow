@@ -10,7 +10,7 @@
     <div>
         <h2 class="h4 fw-bold mb-1">Gestión documental</h2>
         <p class="text-secondary mb-0">
-            {{ pagination.total }} documentos encontrados
+            {{ pagination.total }} {{ 'documento encontrado' if pagination.total == 1 else 'documentos encontrados' }}
         </p>
     </div>
 
