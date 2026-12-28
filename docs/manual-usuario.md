@@ -85,11 +85,19 @@ En **EXP-2026-0001**, abre `Informe_EXP-2026-0001.pdf`. El apartado **Documentac
 
 ## Asistente
 
-Desde el expediente, pulsa **Consultar con el asistente**. Escribe **¿Qué justificantes faltan?** y pulsa **Analizar expediente**. Para obtener un resumen de fragmentos originales, deja la pregunta en blanco.
+Desde el expediente, pulsa **Consultar con el asistente**. Pulsa **Ver resumen** o deja el campo vacío y pulsa **Analizar expediente**. También puedes preguntar **¿Cuál es el importe reclamado y por qué motivo?**
+
+![Resumen de la reclamación de 12.500 € con un enlace al informe](images/resumen.png)
+
+En este ejemplo, el importe enlaza a la primera página del informe. El motivo se extrae del asunto y la ficha aporta el estado, la prioridad y el vencimiento. Si aparecen varias cantidades reclamadas diferentes, se muestran hasta cuatro con su fuente para que puedas contrastarlas. Si el asistente no reconoce un importe reclamado en euros, consulta los originales.
+
+Para localizar un dato concreto, escribe **¿Qué justificantes faltan?** y pulsa **Analizar expediente**.
 
 ![Consulta sobre justificantes con resultados del informe y las observaciones internas](images/asistente.png)
 
 Abre el enlace **Página 1** del informe. En este asunto, el documento menciona la documentación bancaria y los justificantes de pago del cliente. Comprueba el contexto en el original antes de decidir qué solicitar.
+
+**Añadir una nota.** En **Fuentes de la consulta**, pulsa **Añadir observaciones internas** o **Editar observaciones internas**. El enlace abre el campo de la ficha. Para conservar anotaciones anteriores, añade el texto en una línea nueva y pulsa **Guardar cambios**. Este campo es compartido por el despacho. Las notas de una tarea se editan por separado.
 
 **Alcance de la consulta.** El asistente selecciona hasta cuatro fragmentos del asunto, la descripción, las observaciones y los cinco PDF o TXT más recientes asociados directamente al expediente. Los documentos generales del cliente y los de otros asuntos quedan fuera de la consulta.
 

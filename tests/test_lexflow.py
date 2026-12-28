@@ -175,3 +175,47 @@ class DemoTests(unittest.TestCase):
             self.assertIn(expected, html)
             self.assertEqual(html.count("Plazo "), 1)
         self.assertNotIn("Plazo ", self.web.get("/tareas/?case_id=2").text)
+
+    def test_summary_from_labeled_amount_and_case(self):
+        target = db.session.get(Case, 1)
+        target.title = "Reclamación de cantidad por incumplimiento contractual"
+        target.priority = "high"
+        target.status = "in_progress"
+        target.description = "Reclamación de 12500,00 euros por el contrato."
+        db.session.commit()
+        self.upload(1, BytesIO("IMPORTE RECLAMADO\n12.500 €\nESTADO\nCerrado".encode()), "carta.txt")
+        for form in ({"question": "¿Cuál es el importe reclamado y por qué motivo?"},
+                     {"question": "  "}, {"mode": "summary", "question": "justificantes"}):
+            page = self.post("/asistente/1", **form).text
+            for field in ("Resumen del expediente", "12.500 €", "Incumplimiento contractual",
+                          "En trámite", "Alta", "04/01/2027", "carta.txt", "/expedientes/1/editar#notes"):
+                self.assertIn(field, page)
+            self.assertNotIn("Hay varios importes", page)
+
+    def test_summary_ignores_unrelated_price_and_other_cases(self):
+        self.upload(1, BytesIO("Factura abonada por 51 €.".encode()), "pago.txt")
+        self.upload(2, BytesIO("IMPORTE RECLAMADO\n700 €".encode()), "otro.txt")
+        page = self.post("/asistente/1", question="importe").text
+        self.assertIn("Sin importe explícito", page)
+        self.assertNotIn("700 €", page)
+        self.assertNotIn("otro.txt", page)
+
+    def test_summary_different_amounts_keep_page_references(self):
+        from app.ai.summary import claimed_amounts
+        from app.ai.analysis import excerpts
+        text = "IMPORTE RECLAMADO\n1.400,50 €\nPRIORIDAD\nAlta"
+        rows = [Passage(t, "a.pdf", 1, 2) for t in excerpts(text)]
+        rows.append(Passage("Se reclaman 1.800 euros.", "b.pdf", 2, 4))
+        self.assertEqual([(c.amount, c.passage.page) for c in claimed_amounts(rows)],
+                         [("1.400,50 €", 2), ("1.800 €", 4)])
+        self.upload(1, BytesIO(text.encode()), "uno.txt")
+        self.upload(1, BytesIO("Se reclaman 1.800 euros.".encode()), "dos.txt")
+        self.assertIn("Hay varios importes", self.post("/asistente/1", question="").text)
+
+    def test_excerpt_preserves_document_pending_section(self):
+        from app.ai.analysis import excerpts
+        text = ("Informe de seguimiento\nDocumentación pendiente\n"
+                "Solicitar los justificantes que faltan.\nPróximo vencimiento\n5 de enero")
+        rows = list(excerpts(text))
+        self.assertEqual(rows[0], "Documentación pendiente Solicitar los justificantes que faltan.")
+        self.assertNotIn("Próximo vencimiento", rows[0])

@@ -86,9 +86,23 @@ def read_pages(document):
 
 
 def excerpts(text):
-    # Keep adjacent short lines together, e.g. a table label and its amount.
-    words = " ".join(text.split())
-    for sentence in re.split(r"(?<=[.!?])\s+", words):
+    # Keep table rows apart, but preserve short labels with their values
+    # and join lines wrapped in the middle of a sentence.
+    lines = [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+    rows = []
+    for line in lines:
+        if line.casefold() in {"inventario de documentación bancaria", "inventario de documentos",
+                              "datos del expediente", "objeto de la revisión", "informe de seguimiento"}:
+            continue
+        if rows and (rows[-1].casefold().rstrip(":") in {
+            "importe reclamado", "cantidad reclamada", "cuantía reclamada",
+            "prioridad", "estado", "órgano judicial", "fecha de apertura",
+            "parte contraria", "procedimiento", "próximo vencimiento", "documentación pendiente",
+        } or (len(rows[-1]) >= 60 and rows[-1][-1] not in ".!?" and line[0].islower())):
+            rows[-1] += " " + line
+        else:
+            rows.append(line)
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", "\n".join(rows)):
         while len(sentence) > 340:
             boundary = sentence.rfind(" ", 0, 340)
             cut = boundary if boundary > 0 else 340

@@ -11,7 +11,7 @@ clear
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-La [batería de pruebas](../tests/test_lexflow.py) crea una base SQLite en memoria y una carpeta temporal para los archivos de cada prueba. Genera un PDF de dos páginas para comprobar que la referencia apunta a la página correcta. Los diez casos pasaron en el entorno de revisión.
+La [batería de pruebas](../tests/test_lexflow.py) crea una base SQLite en memoria y una carpeta temporal para los archivos de cada prueba. Genera un PDF de dos páginas para comprobar que la referencia apunta a la página correcta. Los catorce casos pasaron en el entorno de revisión.
 
 | Área | Comprobación |
 | --- | --- |
@@ -25,13 +25,17 @@ La [batería de pruebas](../tests/test_lexflow.py) crea una base SQLite en memor
 | Alcance documental | Separación de expedientes de un mismo cliente, texto HTML escapado y archivo ausente |
 | Formato | Rechazo de un archivo inválido con extensión PDF |
 | Búsqueda | Tildes, consulta sin coincidencias y reducción de duplicados |
+| Resumen | Consulta por importe, campo en blanco y botón de resumen con datos de la ficha |
+| Cifras ajenas | Exclusión de facturas abonadas y de importes de otro expediente |
+| Importes distintos | Aviso, valores originales y referencias a las páginas correspondientes |
+| Texto del PDF | Separación de encabezados, apartados y vencimientos |
 
 WTForms avisa de que en la versión 3.4 cambiará la forma de declarar las opciones de selección. Conviene revisar los campos `SelectField` antes de actualizar la dependencia fijada en el proyecto.
 
 ## Comprobaciones de integración realizadas en local
 
 - **PostgreSQL 16.2 y Python 3.12.16.** Se probó la cadena de migraciones desde una base vacía y el paso de `92c9439d4fef` a `a704edb912c8`. Se comprobó la reversión en una base desechable y se volvió a aplicar la migración. El control de Alembic quedó sin diferencias de esquema pendientes.
-- **Chromium, 1360 × 920.** Se creó una cuenta de prueba, se inició sesión, se creó y buscó un cliente, se abrió un expediente y se subió un PDF. La descarga coincidió byte a byte con el original. La consulta devolvió la página del informe. Se guardó la tarea desde las observaciones, se completó, se reabrió y se verificó en el panel.
+- **Chromium, 1360 × 920.** Se creó una cuenta de prueba, se inició sesión, se creó y buscó un cliente, se abrió un expediente y se subió un PDF. La descarga coincidió byte a byte con el original. Se comprobó el resumen con dos PDF, el importe de 12.500 €, el enlace a la página 1, la consulta vacía y el acceso al campo de observaciones internas. Se guardó la tarea desde las observaciones, se completó, se reabrió y se verificó en el panel.
 - **Chromium, 390 × 844.** Se comprobó la navegación por el menú y el ancho de ocho vistas. El panel, las listas de clientes, expedientes, documentos y tareas, la ficha de expediente, el asistente y el alta de tarea se ajustaron al ancho de la pantalla.
 
 Son comprobaciones locales. El servidor de demostración utiliza Python 3.11 y PostgreSQL 15. La comprobación de la versión desplegada se realiza por separado.

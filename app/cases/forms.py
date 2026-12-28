@@ -11,6 +11,15 @@ from app.models import Client
 from app.clients.forms import clean_text
 
 
+CASE_STATUSES = {
+    "open": "Abierto",
+    "in_progress": "En trámite",
+    "suspended": "Suspendido",
+    "closed": "Cerrado",
+    "archived": "Archivado",
+}
+
+
 class CaseForm(FlaskForm):
 
     client_id = SelectField(
@@ -77,13 +86,7 @@ class CaseForm(FlaskForm):
 
     status = SelectField(
         "Estado",
-        choices=[
-            ("open", "Abierto"),
-            ("in_progress", "En trámite"),
-            ("suspended", "Suspendido"),
-            ("closed", "Cerrado"),
-            ("archived", "Archivado")
-        ],
+        choices=list(CASE_STATUSES.items()),
         default="open",
         validators=[DataRequired()]
     )

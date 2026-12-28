@@ -1,54 +1,100 @@
 {% extends "layout.html" %}
 {% block title %}Asistente · {{ case.reference }} | LexFlow{% endblock %}
 {% block page_title %}Asistente de expediente{% endblock %}
+
+{% macro source(item) %}
+    {% if item.document_id %}
+    <a class="small fw-semibold text-break" target="_blank" rel="noopener noreferrer"
+       href="{{ url_for('documents.preview', document_id=item.document_id) }}{{ '#page=' ~ item.page if item.page else '' }}">
+        {{ item.source }}{% if item.page %} · Página {{ item.page }}{% endif %}
+    </a>
+    {% else %}
+    <a href="{{ url_for('cases.detail', case_id=case.id) }}" class="small text-secondary">{{ item.source }}</a>
+    {% endif %}
+{% endmacro %}
+
 {% block page_content %}
 <a class="small text-secondary" href="{{ url_for('cases.detail', case_id=case.id) }}">← {{ case.reference }}</a>
 <h2 class="h4 fw-bold mt-3">{{ case.title }}</h2>
 <p class="text-secondary">{{ case.client.name }} · Vencimiento {{ case.next_deadline.strftime('%d/%m/%Y') if case.next_deadline else 'sin determinar' }}</p>
 <div class="row g-4">
     <div class="col-xl-8">
-        <section class="card shadow-sm border-0 p-4 mb-4">
-            <h3 class="h5 fw-bold">Consultar el expediente</h3>
-            <p>Escribe qué quieres localizar o deja el campo vacío para obtener un resumen con fragmentos originales.</p>
-            <form method="post">
+        <section class="card shadow-sm border-0 p-3 p-md-4 mb-4">
+            <form method="post" action="#resultado">
                 {{ form.hidden_tag() }}
                 {{ form.question.label(class_='form-label fw-semibold') }}
-                {{ form.question(class_='form-control', placeholder='¿Qué justificantes faltan?', autocomplete='off') }}
+                {{ form.question(class_='form-control', placeholder='¿Qué justificantes faltan?', autocomplete='off', maxlength=240) }}
                 {% for error in form.question.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
-                <button class="btn btn-primary mt-3">Analizar expediente</button>
+                <div class="d-flex align-items-stretch flex-wrap gap-2 mt-3">
+                    <button class="btn btn-primary" type="submit">Analizar expediente</button>
+                    <button class="btn btn-outline-secondary" type="submit" name="mode" value="summary">Ver resumen</button>
+                </div>
             </form>
         </section>
+
         {% if results is not none %}
-        <section class="card shadow-sm border-0 p-4">
-            <h3 class="h5 fw-bold">{{ 'Fragmentos relacionados' if question else 'Resumen extractivo' }}</h3>
+        <section id="resultado" aria-labelledby="titulo-resultado" class="card shadow-sm border-0 p-3 p-md-4">
+            <h3 id="titulo-resultado" class="h5 fw-bold mb-3">{{ 'Resumen del expediente' if summary else 'Fragmentos relacionados' }}</h3>
             {% for warning in warnings %}<div class="alert alert-warning small text-break">{{ warning }}</div>{% endfor %}
+            {% if summary %}
+            <div class="rounded-3 p-3 mb-3" style="background:var(--background)">
+                <div class="small fw-semibold text-secondary">Importe reclamado</div>
+                {% if summary.claims|length > 1 %}
+                    <p class="fw-semibold my-2">Hay varios importes. Comprueba las fuentes antes de elegir uno.</p>
+                {% endif %}
+                {% for claim in summary.claims[:4] %}
+                    <div class="fs-4 fw-bold text-break" style="color:var(--primary)">{{ claim.amount }}</div>
+                    {{ source(claim.passage) }}
+                {% else %}
+                    <div class="mt-1">Sin importe explícito en euros en las fuentes analizadas.</div>
+                {% endfor %}
+                {% if summary.claims|length > 4 %}<p>Se muestran los cuatro primeros importes distintos.</p>{% endif %}
+            </div>
+            <dl class="row gy-3 mb-2">
+                <div class="col-12">
+                    <dt class="small text-secondary">{{ summary.subject[0] }}</dt>
+                    <dd class="fw-semibold text-break mb-0">{{ summary.subject[1] }}</dd>
+                </div>
+                <div class="col-6 col-md-4">
+                    <dt class="small text-secondary">Estado</dt><dd class="fw-semibold mb-0">{{ summary.status }}</dd>
+                </div>
+                <div class="col-6 col-md-4">
+                    <dt class="small text-secondary">Prioridad</dt><dd class="fw-semibold mb-0">{{ summary.priority }}</dd>
+                </div>
+                <div class="col-12 col-md-4">
+                    <dt class="small text-secondary">Vencimiento</dt><dd class="fw-semibold mb-0">{{ case.next_deadline.strftime('%d/%m/%Y') if case.next_deadline else 'Sin fecha' }}</dd>
+                </div>
+            </dl>
+            <a class="small text-secondary mb-2" href="{{ url_for('cases.detail', case_id=case.id) }}">Datos de la ficha · {{ case.reference }}</a>
+            {% if results %}
+            <details class="mt-2 border-top pt-3">
+                <summary class="fw-semibold">{{ 'Ver fragmentos relacionados' if question else 'Ver fragmentos destacados' }}</summary>
+            {% endif %}
+            {% endif %}
             {% for item in results %}
                 <article class="border-top pt-3 mt-2 text-break">
-                    {% if item.document_id %}
-                    <a class="small fw-semibold text-decoration-none" target="_blank" rel="noopener noreferrer"
-                       href="{{ url_for('documents.preview', document_id=item.document_id) }}{{ '#page=' ~ item.page if item.page else '' }}">
-                        {{ item.source }}{% if item.page %} · Página {{ item.page }}{% endif %} ↗
-                    </a>
-                    {% else %}<span class="small fw-semibold text-secondary">{{ item.source }}</span>{% endif %}
+                    {{ source(item) }}
                     <p class="mt-1 mb-2">{{ item.text }}</p>
                 </article>
             {% else %}
-                <p>No se encontraron coincidencias. Prueba con un término que aparezca en la ficha o en los archivos.</p>
+                {% if not summary %}<p>No se encontraron coincidencias. Prueba con un término que aparezca en la ficha o en los archivos.</p>{% endif %}
             {% endfor %}
-            <p class="small text-secondary border-top pt-3 mt-3 mb-0">Revisa las fuentes antes de actuar. El asistente selecciona texto por relevancia y puede omitir información.</p>
+            {% if summary and results %}</details>{% endif %}
+            <p class="small text-secondary border-top pt-3 mt-3 mb-0">Revisa las fuentes antes de actuar. El asistente puede omitir información.</p>
         </section>
         {% endif %}
     </div>
     <div class="col-xl-4">
-        <section class="card border-0 shadow-sm p-4">
+        <section class="card border-0 shadow-sm p-3 p-md-4">
             <h3 class="h6 fw-bold">Fuentes de la consulta</h3>
             <p class="small">Asunto, descripción y observaciones internas. Solo se incluyen los cinco PDF o TXT más recientes de este expediente.</p>
             {% for f in files %}
-                <a class="small border-top py-2 text-break text-decoration-none" href="{{ url_for('documents.preview', document_id=f.id) }}" target="_blank" rel="noopener">{{ f.original_name }} ↗</a>
+                <a class="small border-top py-2 text-break text-decoration-none" href="{{ url_for('documents.preview', document_id=f.id) }}" target="_blank" rel="noopener">{{ f.original_name }}</a>
             {% else %}
                 <p class="small text-secondary">Sin archivos compatibles. Se analizará la ficha.</p>
             {% endfor %}
             <div class="small text-secondary mt-2">Análisis local · 8 MiB por archivo y hasta 12 páginas por PDF. Sin reconocimiento de imágenes.</div>
+            <a class="mt-3 small" href="{{ url_for('cases.edit', case_id=case.id, _anchor='notes') }}">{{ 'Editar observaciones internas' if case.notes else 'Añadir observaciones internas' }}</a>
             {% if case.status not in ['closed','archived'] %}
                 <a class="btn btn-outline-primary mt-3" href="{{ url_for('tasks.form', case_id=case.id, from_notes=1) }}">{{ 'Preparar tarea desde las notas' if case.notes else 'Nueva tarea' }}</a>
             {% endif %}

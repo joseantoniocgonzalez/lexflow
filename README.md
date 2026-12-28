@@ -10,10 +10,10 @@ LexFlow reúne clientes, expedientes y documentos en un mismo espacio de trabajo
 
 1. En **Clientes**, busca `marquez`. Abre la ficha de Alejandro Márquez Romero y pulsa **Ver expedientes**.
 2. En **EXP-2026-0001**, localiza el informe de seguimiento en **Ver documentos**. El PDF recoge la documentación pendiente de una reclamación de 12.500 €.
-3. Vuelve al expediente y pulsa **Consultar con el asistente**. Busca `justificantes` y contrasta el resultado con la página enlazada.
+3. Vuelve al expediente y pulsa **Consultar con el asistente**. Pregunta **¿Cuál es el importe reclamado y por qué motivo?** y contrasta el importe con la página enlazada. Busca `justificantes` para revisar qué falta.
 4. Pulsa **Preparar tarea desde las notas**. Revisa el título y la fecha antes de guardarla. Márcala como completada y localízala con el filtro **Completadas**.
 
-![Asistente de LexFlow con fragmentos de un informe y de las observaciones internas](docs/images/asistente.png)
+![Resumen de una reclamación con el importe y el enlace a la página de origen](docs/images/resumen.png)
 
 ## Cómo está construido
 
@@ -36,7 +36,7 @@ El despliegue de la demo utiliza Debian 12, PostgreSQL 15, Gunicorn gestionado p
 
 **Durante el desarrollo.** ChatGPT y Codex ayudaron a organizar la prueba, generar y revisar código, interpretar errores de Flask y las migraciones, preparar datos ficticios, diseñar pruebas y redactar la documentación. Las comprobaciones incluyeron el uso de la aplicación en el navegador y la revisión de capturas, además de las pruebas automáticas.
 
-**Dentro del producto.** El asistente utiliza procesamiento de lenguaje natural local. Divide el texto en fragmentos, pondera términos con TF-IDF y ordena los resultados por similitud del coseno. Reduce la repetición entre resultados. Una consulta vacía selecciona fragmentos representativos. Cada resultado identifica su fuente y, en un PDF, la página.
+**Dentro del producto.** El asistente utiliza procesamiento de lenguaje natural local. Divide el texto en fragmentos, pondera términos con TF-IDF y ordena los resultados por similitud del coseno. Reduce la repetición entre resultados. El resumen combina el estado, la prioridad y el vencimiento de la ficha con importes en euros identificados mediante expresiones explícitas de reclamación. Si aparecen importes distintos, señala la discrepancia y permite revisar las fuentes. Cada resultado identifica su fuente y, en un PDF, la página.
 
 Este enfoque permite comprobar el texto original sin enviar expedientes a un proveedor de IA. La búsqueda depende de las palabras presentes en las fuentes. Carece de OCR y de generación de respuestas jurídicas. Los [límites de lectura](docs/manual-usuario.md#asistente) acotan el trabajo por consulta.
 
