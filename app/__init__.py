@@ -26,4 +26,12 @@ def create_app(config_class=Config):
     app.register_blueprint(cases)
     app.register_blueprint(documents)
 
+    from app.tasks.routes import tasks
+    from app.ai.routes import ai
+    from app.cli import create_user
+
+    app.register_blueprint(tasks)
+    app.register_blueprint(ai)
+    app.cli.add_command(create_user)
+
     return app

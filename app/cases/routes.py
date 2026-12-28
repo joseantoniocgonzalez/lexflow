@@ -6,7 +6,7 @@ from sqlalchemy import or_, func, cast, String
 from sqlalchemy.orm import contains_eager
 
 from app.extensions import db
-from app.models import Case, Client
+from app.models import Case, Client, Task
 from app.cases.forms import CaseForm
 
 
@@ -93,7 +93,11 @@ def detail(case_id):
 
     return render_template(
         "cases/detail.html",
-        case=case
+        case=case,
+        pending_tasks=db.session.scalars(
+            db.select(Task).where(Task.case_id == case.id, Task.completed_at.is_(None))
+            .order_by(Task.due_date, Task.id)
+        ).all()
     )
 
 

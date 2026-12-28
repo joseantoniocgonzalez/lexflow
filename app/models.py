@@ -219,3 +219,25 @@ class Document(db.Model):
             name="ck_documents_positive_size"
         ),
     )
+
+
+class Task(db.Model):
+    __tablename__ = "tasks"
+
+    id = db.Column(db.Integer, primary_key=True)
+    case_id = db.Column(db.Integer, db.ForeignKey("cases.id", ondelete="RESTRICT"),
+                        nullable=False, index=True)
+    title = db.Column(db.String(200), nullable=False)
+    notes = db.Column(db.Text)
+    priority = db.Column(db.String(20), nullable=False, default="normal")
+    due_date = db.Column(db.Date, nullable=False)
+    completed_at = db.Column(db.DateTime(timezone=True))
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False,
+                           server_default=db.func.now())
+    case = db.relationship("Case")
+
+    __table_args__ = (
+        db.Index("ix_tasks_schedule", "completed_at", "due_date"),
+        db.CheckConstraint("priority IN ('low', 'normal', 'high', 'urgent')",
+                           name="ck_tasks_priority"),
+    )

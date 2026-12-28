@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% block title %}Asistente · {{ case.reference }} | LexFlow{% endblock %}
+{% block page_title %}Asistente de expediente{% endblock %}
+{% block page_content %}
+<a class="small text-secondary" href="{{ url_for('cases.detail', case_id=case.id) }}">← {{ case.reference }}</a>
+<h2 class="h4 fw-bold mt-3">{{ case.title }}</h2>
+<p class="text-secondary">{{ case.client.name }} · Vencimiento {{ case.next_deadline.strftime('%d/%m/%Y') if case.next_deadline else 'sin determinar' }}</p>
+<div class="row g-4">
+    <div class="col-xl-8">
+        <section class="card shadow-sm border-0 p-4 mb-4">
+            <h3 class="h5 fw-bold">Consultar el expediente</h3>
+            <p>Escribe qué quieres localizar o deja el campo vacío para obtener un resumen con fragmentos originales.</p>
+            <form method="post">
+                {{ form.hidden_tag() }}
+                {{ form.question.label(class_='form-label fw-semibold') }}
+                {{ form.question(class_='form-control', placeholder='¿Qué justificantes faltan?', autocomplete='off') }}
+                {% for error in form.question.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+                <button class="btn btn-primary mt-3">Analizar expediente</button>
+            </form>
+        </section>
+        {% if results is not none %}
+        <section class="card shadow-sm border-0 p-4">
+            <h3 class="h5 fw-bold">{{ 'Fragmentos relacionados' if question else 'Resumen extractivo' }}</h3>
+            {% for warning in warnings %}<div class="alert alert-warning small text-break">{{ warning }}</div>{% endfor %}
+            {% for item in results %}
+                <article class="border-top pt-3 mt-2 text-break">
+                    {% if item.document_id %}
+                    <a class="small fw-semibold text-decoration-none" target="_blank" rel="noopener noreferrer"
+                       href="{{ url_for('documents.preview', document_id=item.document_id) }}{{ '#page=' ~ item.page if item.page else '' }}">
+                        {{ item.source }}{% if item.page %} · Página {{ item.page }}{% endif %} ↗
+                    </a>
+                    {% else %}<span class="small fw-semibold text-secondary">{{ item.source }}</span>{% endif %}
+                    <p class="mt-1 mb-2">{{ item.text }}</p>
+                </article>
+            {% else %}
+                <p>No se encontraron coincidencias. Prueba con un término que aparezca en la ficha o en los archivos.</p>
+            {% endfor %}
+            <p class="small text-secondary border-top pt-3 mt-3 mb-0">Revisa las fuentes antes de actuar. El asistente selecciona texto por relevancia y puede omitir información.</p>
+        </section>
+        {% endif %}
+    </div>
+    <div class="col-xl-4">
+        <section class="card border-0 shadow-sm p-4">
+            <h3 class="h6 fw-bold">Fuentes de la consulta</h3>
+            <p class="small">Asunto, descripción y observaciones internas. Solo se incluyen los cinco PDF o TXT más recientes de este expediente.</p>
+            {% for f in files %}
+                <a class="small border-top py-2 text-break text-decoration-none" href="{{ url_for('documents.preview', document_id=f.id) }}" target="_blank" rel="noopener">{{ f.original_name }} ↗</a>
+            {% else %}
+                <p class="small text-secondary">Sin archivos compatibles. Se analizará la ficha.</p>
+            {% endfor %}
+            <div class="small text-secondary mt-2">Análisis local · 8 MiB por archivo y hasta 12 páginas por PDF. Sin reconocimiento de imágenes.</div>
+            {% if case.status not in ['closed','archived'] %}
+                <a class="btn btn-outline-primary mt-3" href="{{ url_for('tasks.form', case_id=case.id, from_notes=1) }}">{{ 'Preparar tarea desde las notas' if case.notes else 'Nueva tarea' }}</a>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

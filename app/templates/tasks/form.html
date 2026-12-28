@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block title %}Tarea | LexFlow{% endblock %}
+{% block page_title %}Tareas{% endblock %}
+{% block page_content %}
+<a class="small text-secondary" href="{{ url_for('tasks.index') }}">← Volver a tareas</a>
+<h2 class="h4 fw-bold my-4">{{ 'Editar tarea' if task else 'Nueva tarea' }}</h2>
+{% if has_cases %}
+<form method="post" class="card border-0 shadow-sm p-4" style="max-width: 860px">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+    {% for field in [form.case_id, form.title, form.due_date, form.priority, form.notes] %}
+        <div class="{{ 'col-md-6' if field.name in ['due_date','priority'] else 'col-12' }}">
+            {{ field.label(class_='form-label fw-semibold') }}
+            {% if field.name == 'notes' %}
+                {{ field(class_='form-control', rows=4) }}
+            {% else %}
+                {{ field(class_='form-select' if field.type=='SelectField' else 'form-control') }}
+            {% endif %}
+            {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+    {% endfor %}
+    </div>
+    <p class="small text-secondary mt-3">La fecha límite de la tarea es independiente del vencimiento del expediente.</p>
+    <div><button class="btn btn-primary">Guardar tarea</button></div>
+</form>
+{% else %}
+<p>Para añadir una tarea necesitas un expediente abierto, en trámite o suspendido.</p>
+<a class="btn btn-primary" href="{{ url_for('cases.create') }}">Nuevo expediente</a>
+{% endif %}
+{% endblock %}

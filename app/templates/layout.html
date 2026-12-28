@@ -32,7 +32,7 @@
         
             <a href="{{ url_for('cases.index') }}"
                class="nav-link text-white
-               {{ 'active' if request.blueprint == 'cases' else '' }}">
+               {{ 'active' if request.blueprint in ['cases', 'ai'] else '' }}">
                 Expedientes
             </a>
         
@@ -40,6 +40,11 @@
                class="nav-link text-white
                {{ 'active' if request.blueprint == 'documents' else '' }}">
                 Documentos
+            </a>
+
+            <a href="{{ url_for('tasks.index') }}"
+               class="nav-link text-white {{ 'active' if request.blueprint == 'tasks' else '' }}">
+                Tareas
             </a>
         </nav>
 

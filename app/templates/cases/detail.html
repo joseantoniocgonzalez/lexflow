@@ -68,10 +68,10 @@
         </span>
     </div>
 
-    <a href="{{ url_for('cases.edit', case_id=case.id) }}"
-       class="btn btn-primary">
-        Editar expediente
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary align-content-center" href="{{ url_for('cases.edit', case_id=case.id) }}">Editar expediente</a>
+        <a class="btn btn-primary" href="{{ url_for('ai.review', case_id=case.id) }}">Consultar con el asistente</a>
+    </div>
 </div>
 
 <div class="row g-4">
@@ -118,6 +118,20 @@
     </div>
 
     <div class="col-lg-4">
+        <section class="card border-0 shadow-sm mb-4 p-4">
+            <h3 class="h6 fw-bold">Tareas pendientes ({{ pending_tasks|length }})</h3>
+            {% for task in pending_tasks[:3] %}
+                <a class="border-top py-2 small text-decoration-none text-break" href="{{ url_for('tasks.form', task_id=task.id) }}">
+                    {{ task.due_date.strftime('%d/%m/%Y') }} · {{ task.title }}
+                </a>
+            {% endfor %}
+            <div class="d-grid gap-2 mt-2">
+                {% if case.status not in ['closed','archived'] %}
+                    <a class="btn btn-primary" href="{{ url_for('tasks.form', case_id=case.id) }}">+ Nueva tarea</a>
+                {% endif %}
+                <a class="btn btn-outline-primary" href="{{ url_for('tasks.index', case_id=case.id, status='all') }}">Ver tareas</a>
+            </div>
+        </section>
         <section class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4">
                 <h3 class="h6 fw-bold border-bottom pb-3 mb-4">

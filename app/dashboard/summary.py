@@ -5,7 +5,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from app.extensions import db
-from app.models import Case, Document
+from app.models import Case, Document, Task
 
 
 def build_summary(today=None):
@@ -42,7 +42,19 @@ def build_summary(today=None):
         )
     )
 
+    # Keep the seven-day count separate from later dates shown in quiet weeks.
+    later = [] if stats["upcoming"] else db.session.scalars(
+        query.where(active, Case.next_deadline > end).limit(5)
+    ).all()
+    pending = db.session.scalars(
+        db.select(Task).options(joinedload(Task.case))
+        .where(Task.completed_at.is_(None))
+        .order_by(Task.due_date, Task.id).limit(5)
+    ).all()
+
     return {
+        "later": later,
+        "pending_tasks": pending,
         "today": today,
         "end": end,
         "stats": stats,

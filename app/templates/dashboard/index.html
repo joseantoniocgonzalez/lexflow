@@ -92,6 +92,24 @@
 
     <div class="col-xl-8">
 
+        {% if summary.pending_tasks %}
+        <section class="card border-0 shadow-sm p-3 p-lg-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <h3 class="h5 fw-bold mb-0">Tareas pendientes</h3>
+                <a class="small" href="{{ url_for('tasks.index') }}">Ver todas →</a>
+            </div>
+            {% for task in summary.pending_tasks %}
+            <div class="border-top py-2 d-flex flex-wrap align-items-baseline gap-2 small">
+                <strong class="{{ 'text-danger' if task.due_date <= hoy else 'text-secondary' }}">
+                    {{ task.due_date.strftime('%d/%m/%Y') }}
+                </strong>
+                <a class="text-decoration-none text-break" href="{{ url_for('tasks.form', task_id=task.id) }}">{{ task.title }}</a>
+                <span class="text-secondary ms-auto">{{ task.case.reference }}</span>
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
         <!-- PLAZOS VENCIDOS -->
 
         {% if s.overdue %}
@@ -125,9 +143,9 @@
                     Próximos vencimientos
                 </h3>
 
-                <span class="badge rounded-pill text-bg-primary">
-                    {{ s.upcoming }}
-                </span>
+                {% if not summary.later %}
+                <span class="badge rounded-pill text-bg-primary">{{ s.upcoming }}</span>
+                {% endif %}
             </div>
 
             <p class="small text-secondary mt-1">
@@ -135,7 +153,10 @@
                 al {{ summary.end.strftime('%d/%m/%Y') }}
             </p>
 
-            {% for e in summary.deadlines %}
+            {% if summary.later %}
+                <p class="small text-secondary">Sin vencimientos en estos siete días. Se muestran hasta cinco fechas posteriores.</p>
+            {% endif %}
+            {% for e in summary.deadlines or summary.later %}
 
                 {% set dias = (e.next_deadline - hoy).days %}
 
